@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9b2a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hühnermobil">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Hühnermobil – Steuerung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ec; --card:#ffffff; --line:#e6e0d6; --text:#000000; --muted:#1a1a1a;
+    --red:#9b2a22; --red-d:#7a1f19; --green:#2f7d4a; --amber:#c98a12; --blue:#2b6cb0; --off:#c9c2b6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  input,select,button{font-size:16px}
+  button{font:inherit;cursor:pointer}
+  .demo{background:#fff4d6;color:#000;font-size:13px;text-align:center;padding:7px 12px;border-bottom:1px solid #f0dfa8}
+
+  /* Login */
+  #login{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 34px);padding:24px}
+  .lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 26px;box-shadow:0 20px 50px -25px rgba(60,40,20,.35)}
+  .lbox .logo{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .lbox .logo svg{width:48px;height:48px}
+  .lbox h1{font-size:22px;font-weight:800;line-height:1.1}
+  .lbox p.sub{color:var(--muted);font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+  input,select{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fbfaf7}
+  input:focus,select:focus{outline:2px solid var(--red);border-color:transparent}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:12px;border:0;font-weight:700}
+  .btn.primary{background:var(--red);color:#fff;width:100%;margin-top:20px}
+  .btn.primary:hover{background:var(--red-d)}
+
+  .pw{position:relative}
+  .pw input{padding-right:46px}
+  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;border-radius:8px;color:var(--muted);display:grid;place-items:center}
+  .eye:hover{background:#f0ebe3}
+  .eye svg{width:20px;height:20px}
+
+  .bad input{border-color:#d92d20!important;background:#fff5f4!important;outline-color:#d92d20}
+  .fmsg{display:none;align-items:center;gap:6px;color:#000;font-size:13px;font-weight:600;margin-top:6px}
+  .bad .fmsg{display:flex}
+  .fmsg b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#d92d20;color:#fff;font-size:12px;font-weight:800;flex:none}
+  .bad .pw::after,.bad .ufield::after{content:"!";position:absolute;right:48px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#d92d20;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+  .bad .ufield::after{right:12px}
+  .ufield{position:relative}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .shake{animation:shake .3s ease 2}
+  .err{color:#b42318;font-size:13px;margin-top:10px;min-height:18px}
+  .hint{margin-top:16px;font-size:12.5px;color:var(--muted);background:#f7f4ef;border-radius:10px;padding:10px 12px;line-height:1.5}
+
+  /* App */
+  #app{display:none;max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  header.top .t{display:flex;align-items:center;gap:10px}
+  header.top .t svg{width:38px;height:38px}
+  header.top h2{font-size:19px;font-weight:800}
+  header.top small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+  .who{display:flex;align-items:center;gap:10px}
+  .badge{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px}
+  .badge.admin{background:#fde8e6;color:var(--red)}
+  .badge.view{background:#e7f0ea;color:var(--green)}
+  .btn.ghost{background:#fff;border:1px solid var(--line);padding:8px 12px;font-size:13px}
+
+  .tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .tabs button{flex:none}
+  .tabs button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:99px;font-size:14px;font-weight:600;color:var(--muted)}
+  .tabs button.on{background:var(--text);color:#fff;border-color:var(--text)}
+
+  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .card h3{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .scene svg{width:100%;height:auto;display:block}
+
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:12px}
+  .kpi .l{font-size:12.5px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:26px;font-weight:800;margin-top:2px}
+  .kpi .v small{font-size:14px;font-weight:600;color:var(--muted)}
+  .bar{height:8px;border-radius:99px;background:#eee8de;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .6s}
+
+  .controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
+  .ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+  .ctl .n{font-weight:700;font-size:15px}
+  .ctl .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .sw{position:relative;width:52px;height:30px;border-radius:99px;border:0;background:var(--off);flex:none;transition:background .2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+  .sw.on{background:var(--green)}
+  .sw.on::after{left:25px}
+  .sw:disabled{opacity:.45;cursor:not-allowed}
+  .hatchctl{grid-column:span 2;flex-wrap:wrap}
+  @media(max-width:560px){.hatchctl{grid-column:auto}}
+  .hatchbtns{display:flex;gap:6px}
+  .hatchbtns button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px}
+  .hatchbtns button.act{background:var(--text);color:#fff;border-color:var(--text)}
+  .hatchbtns button:disabled{opacity:.45;cursor:not-allowed}
+  .ro{margin-top:12px;font-size:13px;color:var(--muted);background:#f7f4ef;border-radius:10px;padding:9px 12px;display:none}
+
+  .log{max-height:220px;overflow:auto;font-size:13px}
+  .log div{padding:7px 0;border-bottom:1px solid #f0ebe3;display:flex;gap:10px}
+  .log time{color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;margin-top:12px}
+  @media(max-width:700px){.row{grid-template-columns:1fr}}
+  .row label{margin-top:0}
+  .btn.dark{background:var(--text);color:#fff}
+  .del{border:0;background:none;color:#b42318;font-weight:600}
+
+  .view{display:none}
+  .two{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+  @media(max-width:860px){.two{grid-template-columns:1fr}}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .set label{margin-top:12px}
+  .set .btn{margin-top:14px}
+  .stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0ebe3;font-size:14px}
+  .stat b{font-size:16px}
+  .ok{color:var(--green);font-weight:700}.warn{color:#b45309;font-weight:700}
+
+
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .fan-on{animation:spin 1s linear infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes zap{0%,100%{opacity:.25}50%{opacity:1}}
+  .zap{animation:zap 1.2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div class="demo">Demo-Modus: Alle Werte sind simuliert, noch ohne Verbindung zum ESP32.</div>
+
+<!-- LOGIN -->
+<section id="login">
+  <form class="lbox" id="loginForm">
+    <div class="logo">
+      <div><h1>Hühnermobil</h1><p class="sub">Steuerung &amp; Überwachung</p></div>
+    </div>
+    <div id="fUser"><label for="user">Benutzername</label>
+    <div class="ufield"><input id="user" placeholder="Benutzername eingeben" autocapitalize="none" autocorrect="off" spellcheck="false"></div><div class="fmsg"><b>!</b><span></span></div></div>
+    <div id="fPass"><label for="pass">Passwort</label>
+    <div class="pw"><input id="pass" type="password" placeholder="Passwort eingeben"><button type="button" class="eye" aria-label="Passwort anzeigen" data-eye="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="fmsg"><b>!</b><span></span></div></div>
+    <button class="btn primary" type="submit">Anmelden</button>
+    <div class="err" id="err"></div>
+    <div class="hint"><b>Demo-Zugänge:</b><br>Admin: <code>jonas</code> / <code>admin123</code> (darf alles steuern)<br>Familie: <code>familie</code> / <code>eier2027</code> (nur ansehen)</div>
+  </form>
+</section>
+
+<!-- APP -->
+<section id="app">
+  <header class="top">
+    <div class="t">
+      <div><h2>Hühnermobil</h2><small id="clock">–</small></div>
+    </div>
+    <div class="who"><span id="roleBadge" class="badge"></span><span id="whoName" style="font-weight:600;font-size:14px"></span><button class="btn ghost" id="logout">Abmelden</button></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="on" data-tab="dash">Übersicht</button>
+    <button data-tab="klappe">Klappe</button>
+    <button data-tab="eier">Eier</button>
+    <button data-tab="wasser">Wasser</button>
+    <button data-tab="energie">Energie</button>
+    <button data-tab="klima">Klima</button>
+    <button data-tab="admin" id="adminTab">Benutzer</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <div id="view-dash" class="view">
+    <div class="grid">
+      <div class="card scene">
+        <h3>Live-Ansicht</h3>
+        <svg viewBox="0 0 640 340" role="img" aria-label="Seitenansicht des Hühnermobils">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="sky1" stop-color="#cfe6f5"/><stop offset="1" id="sky2" stop-color="#eef6fb"/></linearGradient>
+            <radialGradient id="glow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="640" height="340" fill="url(#sky)" rx="12"/>
+          <circle id="sun" cx="560" cy="60" r="24" fill="#ffcf4a"/>
+          <rect y="285" width="640" height="55" fill="#8cbf6a"/>
+          <!-- Zaun -->
+          <g id="fence" stroke="#8a7c66" stroke-width="3">
+            <line x1="20" y1="300" x2="20" y2="250"/><line x1="70" y1="300" x2="70" y2="250"/>
+            <line x1="590" y1="300" x2="590" y2="250"/><line x1="620" y1="300" x2="620" y2="250"/>
+            <line class="wire" x1="0" y1="262" x2="80" y2="262" stroke="#e8b923" stroke-width="2"/>
+            <line class="wire" x1="0" y1="282" x2="80" y2="282" stroke="#e8b923" stroke-width="2"/>
+            <line class="wire" x1="580" y1="262" x2="640" y2="262" stroke="#e8b923" stroke-width="2"/>
+            <line class="wire" x1="580" y1="282" x2="640" y2="282" stroke="#e8b923" stroke-width="2"/>
+          </g>
+          <!-- Fahrgestell -->
+          <rect x="95" y="250" width="450" height="12" fill="#3b3833"/>
+          <line x1="95" y1="256" x2="50" y2="268" stroke="#3b3833" stroke-width="8"/>
+          <circle cx="290" cy="272" r="22" fill="#1f1b16"/><circle cx="290" cy="272" r="9" fill="#777"/>
+          <circle cx="345" cy="272" r="22" fill="#1f1b16"/><circle cx="345" cy="272" r="9" fill="#777"/>
+          <!-- Aufbau (Schwedenrot) -->
+          <path d="M100 250 V120 L540 92 V250 Z" fill="#9b2a22"/>
+          <g stroke="#7a1f19" stroke-width="2" opacity=".55">
+            <line x1="130" y1="118" x2="130" y2="250"/><line x1="160" y1="116" x2="160" y2="250"/><line x1="190" y1="114" x2="190" y2="250"/><line x1="220" y1="112" x2="220" y2="250"/><line x1="250" y1="110" x2="250" y2="250"/><line x1="280" y1="108" x2="280" y2="250"/><line x1="310" y1="106" x2="310" y2="250"/><line x1="340" y1="104" x2="340" y2="250"/><line x1="370" y1="102" x2="370" y2="250"/><line x1="400" y1="100" x2="400" y2="250"/><line x1="430" y1="98" x2="430" y2="250"/><line x1="460" y1="96" x2="460" y2="250"/><line x1="490" y1="94" x2="490" y2="250"/><line x1="520" y1="93" x2="520" y2="250"/>
+          </g>
+          <!-- Pultdach + Solar -->
+          <path d="M88 124 L552 88 L552 78 L88 114 Z" fill="#4a4540"/>
+          <g fill="#23415e" stroke="#9fb7cc" stroke-width="1.5">
+            <path d="M130 108 L215 101 L215 93 L130 100 Z"/><path d="M225 100 L310 93 L310 85 L225 92 Z"/><path d="M320 92 L405 85 L405 77 L320 84 Z"/><path d="M415 84 L500 77 L500 69 L415 76 Z"/>
+          </g>
+          <!-- Vorraum-Tür + Fenster -->
+          <rect x="112" y="150" width="44" height="100" fill="#f3efe6" stroke="#fff" stroke-width="3"/>
+          <circle cx="148" cy="200" r="3" fill="#555"/>
+          <rect id="winFront" x="170" y="150" width="34" height="26" fill="#9cc3dc" stroke="#fff" stroke-width="3"/>
+          <!-- großes Fenster (Stall) -->
+          <rect id="winStall" x="240" y="140" width="110" height="48" fill="#9cc3dc" stroke="#fff" stroke-width="4"/>
+          <circle id="glowStall" cx="295" cy="164" r="70" fill="url(#glow)" opacity="0"/>
+          <circle id="glowFront" cx="187" cy="163" r="34" fill="url(#glow)" opacity="0"/>
+          <!-- Familiennest außen -->
+          <rect x="250" y="196" width="90" height="34" fill="#c9b48e" stroke="#fff" stroke-width="2"/>
+          <text x="295" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#5a4a2e">NEST</text>
+          <!-- Lüfter -->
+          <circle cx="400" cy="140" r="18" fill="#e9e3d8" stroke="#fff" stroke-width="3"/>
+          <g id="fan"><path d="M400 140 l0 -14 a6 6 0 0 1 6 6 z M400 140 l14 0 a6 6 0 0 1 -6 6 z M400 140 l0 14 a6 6 0 0 1 -6 -6 z M400 140 l-14 0 a6 6 0 0 1 6 -6 z" fill="#6f675c"/></g>
+          <!-- Hühnerklappe -->
+          <rect x="460" y="190" width="42" height="56" fill="#3a2a1c"/>
+          <rect id="hatch" x="458" y="188" width="46" height="60" fill="#c8ccd2" stroke="#9aa1aa" stroke-width="2"/>
+          <line id="rope" x1="481" y1="150" x2="481" y2="188" stroke="#444" stroke-width="1.5"/>
+          <!-- Leiter -->
+          <g stroke="#a0784b" stroke-width="4"><line x1="470" y1="248" x2="520" y2="300"/><line x1="492" y1="248" x2="542" y2="300"/></g>
+          <g stroke="#a0784b" stroke-width="3"><line x1="480" y1="259" x2="502" y2="259"/><line x1="491" y1="271" x2="513" y2="271"/><line x1="502" y1="283" x2="524" y2="283"/></g>
+          <!-- Außenlicht -->
+          <circle cx="530" cy="120" r="5" fill="#555"/>
+          <circle id="glowOut" cx="530" cy="126" r="40" fill="url(#glow)" opacity="0"/>
+          <!-- Wassertank (Rohr oben) -->
+          <rect x="250" y="122" width="260" height="10" rx="5" fill="#d9dde2" opacity=".8"/>
+          <rect id="tankFill" x="250" y="122" width="200" height="10" rx="5" fill="#4a90d9"/>
+          <!-- Hühner -->
+          <g id="chickens" fill="#fff" stroke="#c9a26b" stroke-width="1.2"></g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <h3>Messwerte</h3>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Eier im Nest (ca.)</div><div class="v" id="eggs">–</div><div class="s" style="font-size:12px;color:var(--muted)" id="eggW">–</div></div>
+          <div class="kpi"><div class="l">Temperatur Stall</div><div class="v" id="temp">–</div><div class="s" style="font-size:12px;color:var(--muted)">außen <span id="tempOut">–</span></div></div>
+          <div class="kpi"><div class="l">Wassertank</div><div class="v" id="water">–</div><div class="bar"><i id="waterBar"></i></div></div>
+          <div class="kpi"><div class="l">Batterie</div><div class="v" id="batt">–</div><div class="bar"><i id="battBar" style="background:var(--green)"></i></div></div>
+          <div class="kpi"><div class="l">Solar (MPPT)</div><div class="v" id="solar">–</div></div>
+          <div class="kpi"><div class="l">Weidezaun</div><div class="v" id="fenceV">–</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>Steuerung</h3>
+      <div class="controls">
+        <div class="ctl hatchctl"><div><div class="n">Hühnerklappe</div><div class="s" id="hatchS">–</div></div>
+          <div class="hatchbtns"><button data-hatch="open">Auf</button><button data-hatch="close">Zu</button><button data-hatch="auto">Auto</button></div></div>
+        <div class="ctl"><div><div class="n">Licht Stall</div><div class="s">nur im Winter nötig</div></div><button class="sw" data-k="lightStall" aria-label="Licht Stall"></button></div>
+        <div class="ctl"><div><div class="n">Licht Vorraum</div><div class="s">Schaltschrank &amp; Futter</div></div><button class="sw" data-k="lightFront" aria-label="Licht Vorraum"></button></div>
+        <div class="ctl"><div><div class="n">Außenlicht</div><div class="s">über der Klappe</div></div><button class="sw" data-k="lightOut" aria-label="Außenlicht"></button></div>
+        <div class="ctl"><div><div class="n">Lüfter</div><div class="s" id="fanS">Auto ab 26 °C</div></div><button class="sw" data-k="fan" aria-label="Lüfter"></button></div>
+        <div class="ctl"><div><div class="n">Weidezaungerät</div><div class="s">Strom auf dem Netz</div></div><button class="sw" data-k="fence" aria-label="Weidezaungerät"></button></div>
+      </div>
+      <div class="ro" id="roNote">Du bist als <b>Betrachter</b> angemeldet: Du kannst alles sehen, aber nichts schalten. Steuern darf nur ein Admin.</div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>Protokoll</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+
+  <!-- KLAPPE -->
+  <div id="view-klappe" class="view">
+    <div class="two">
+      <div class="card"><h3>Klappe heute</h3>
+        <div class="stat"><span>Status</span><b id="kStatus">–</b></div>
+        <div class="stat"><span>Modus</span><b id="kMode">–</b></div>
+        <div class="stat"><span>Sonnenaufgang / -untergang</span><b>07:42 / 16:38</b></div>
+        <div class="stat"><span>Nächstes Öffnen</span><b id="kNextOpen">–</b></div>
+        <div class="stat"><span>Nächstes Schließen</span><b id="kNextClose">–</b></div>
+        <div class="stat"><span>Motorlaufzeit letzte Fahrt</span><b>11,4 s</b></div>
+        <div class="stat"><span>Endschalter oben / unten</span><b class="ok">OK / OK</b></div>
+      </div>
+      <div class="card set"><h3>Automatik einstellen</h3>
+        <label for="kType">Automatik nach</label>
+        <select id="kType" data-set="kType"><option value="sun">Sonnenauf- und -untergang</option><option value="time">Fester Uhrzeit</option></select>
+        <label for="kOpen">Öffnen frühestens um</label><input id="kOpen" type="time" data-set="kOpen">
+        <label for="kClose">Schließen nach Sonnenuntergang (Minuten)</label><input id="kClose" type="number" min="0" max="120" data-set="kClose">
+        <button class="btn dark" data-save>Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EIER -->
+  <div id="view-eier" class="view">
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px">
+      <div class="kpi card"><div class="l">Heute (ca.)</div><div class="v" id="eToday">–</div></div>
+      <div class="kpi card"><div class="l">Ø letzte 7 Tage</div><div class="v" id="eAvg">–</div></div>
+      <div class="kpi card"><div class="l">Legeleistung</div><div class="v" id="eRate">–</div></div>
+      <div class="kpi card"><div class="l">Diesen Monat</div><div class="v" id="eMonth">–</div></div>
+    </div>
+    <div class="two">
+      <div class="card chart"><h3>Eier pro Tag – letzte 14 Tage</h3><div id="cEggs"></div></div>
+      <div class="card set"><h3>Nest &amp; Herde</h3>
+        <label for="hens">Anzahl Hühner</label><input id="hens" type="number" min="1" max="40" data-set="hens">
+        <label for="eggWset">Ø Gewicht pro Ei (g)</label><input id="eggWset" type="number" min="40" max="80" data-set="eggW">
+        <button class="btn dark" data-save>Speichern</button>
+        <button class="btn ghost" id="tare" style="width:100%;margin-top:10px">Nest geleert (Waage auf 0)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WASSER -->
+  <div id="view-wasser" class="view">
+    <div class="two">
+      <div class="card chart"><h3>Wassertank – letzte 7 Tage</h3><div id="cWater"></div></div>
+      <div class="card set"><h3>Tank</h3>
+        <div class="stat"><span>Füllstand</span><b id="wNow">–</b></div>
+        <div class="stat"><span>Verbrauch pro Tag (Ø)</span><b id="wDay">–</b></div>
+        <div class="stat"><span>Reicht noch ca.</span><b id="wLeft">–</b></div>
+        <div class="stat"><span>Schwimmschalter</span><b id="wFloat">–</b></div>
+        <label for="wAlarm">Warnung unter (Liter)</label><input id="wAlarm" type="number" min="0" max="78" data-set="wAlarm">
+        <button class="btn dark" data-save>Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENERGIE -->
+  <div id="view-energie" class="view">
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px">
+      <div class="kpi card"><div class="l">Batterie</div><div class="v" id="nBatt">–</div></div>
+      <div class="kpi card"><div class="l">Solar jetzt</div><div class="v" id="nSolar">–</div></div>
+      <div class="kpi card"><div class="l">Erzeugt heute</div><div class="v">412 <small>Wh</small></div></div>
+      <div class="kpi card"><div class="l">Verbraucht heute</div><div class="v">236 <small>Wh</small></div></div>
+    </div>
+    <div class="card chart"><h3>Batterie &amp; Solar – Tagesverlauf</h3><div id="cEnergy"></div></div>
+  </div>
+
+  <!-- KLIMA -->
+  <div id="view-klima" class="view">
+    <div class="two">
+      <div class="card chart"><h3>Temperatur – Tagesverlauf</h3><div id="cTemp"></div></div>
+      <div class="card set"><h3>Lüfter-Automatik</h3>
+        <div class="stat"><span>Stall jetzt</span><b id="tNow">–</b></div>
+        <div class="stat"><span>Außen jetzt</span><b id="tOut">–</b></div>
+        <div class="stat"><span>Lüfter</span><b id="tFan">–</b></div>
+        <label for="fanOn">Lüfter EIN ab (°C)</label><input id="fanOn" type="number" min="15" max="40" step="0.5" data-set="fanOn">
+        <label for="fanOff">Lüfter AUS unter (°C)</label><input id="fanOff" type="number" min="10" max="35" step="0.5" data-set="fanOff">
+        <button class="btn dark" data-save>Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="view-admin" class="view card">
+    <h3>Benutzer verwalten</h3>
+    <table><thead><tr><th>Name</th><th>Benutzername</th><th>Rolle</th><th></th></tr></thead><tbody id="users"></tbody></table>
+    <form class="row" id="addUser">
+      <div><label for="nName">Name</label><input id="nName" required placeholder="z. B. Mama"></div>
+      <div><label for="nUser">Benutzername</label><input id="nUser" required placeholder="z. B. mama"></div>
+      <div><label for="nPass">Passwort</label><div class="pw"><input id="nPass" required type="password" placeholder="Passwort festlegen"><button type="button" class="eye" aria-label="Passwort anzeigen" data-eye="nPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div><label for="nRole">Rolle</label><select id="nRole"><option value="view">Nur ansehen</option><option value="admin">Admin (steuern)</option></select></div>
+      <div><button class="btn dark" type="submit">Hinzufügen</button></div>
+    </form>
+    <p class="hint">Im echten Betrieb liegen die Konten nicht in dieser Seite, sondern sicher beim Server (MQTT-Broker). Der prüft Passwort und Rechte, so kann niemand einfach in den Code schauen und sich Zugriff verschaffen.</p>
+  </div>
+</section>
+
+<script>
+/* ---------- Demo-Benutzer (im echten Betrieb: beim Server!) ---------- */
+let users=[
+  {name:"Jonas",user:"jonas",pass:"admin123",role:"admin"},
+  {name:"Familie",user:"familie",pass:"eier2027",role:"view"}
+];
+let me=null;
+
+/* ---------- Simulierter Zustand ---------- */
+const CFG={kType:"sun",kOpen:"07:30",kClose:30,hens:22,eggW:60,wAlarm:15,fanOn:26,fanOff:23};
+const S={hatch:"open",hatchMode:"auto",lightStall:false,lightFront:false,lightOut:false,fan:false,fence:true,
+  temp:18.4,tempOut:12.1,water:62,tankMax:78,batt:84,solar:96,eggGrams:420,chickens:22};
+
+const $=s=>document.querySelector(s);
+const logEl=$("#log");
+function log(t){const d=new Date();const row=document.createElement("div");
+  row.innerHTML=`<time>${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time><span></span>`;
+  row.querySelector("span").textContent=t;logEl.prepend(row);}
+
+/* ---------- Anmelden & Seitenwechsel ---------- */
+function load(k){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function save(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function clearSession(){try{sessionStorage.removeItem("hm_me");}catch(e){}}
+users=load("hm_users")||users;
+(function(){const m=load("hm_me");if(m)me=users.find(x=>x.user===m.user)||null;})();
+function showPage(){
+  const wantApp=location.hash==="#uebersicht";
+  if(wantApp&&me){$("#login").style.display="none";$("#app").style.display="block";startApp();}
+  else{if(location.hash!=="#anmelden")history.replaceState(null,"","#anmelden");$("#app").style.display="none";$("#login").style.display="flex";}
+  window.scrollTo(0,0);}
+let started=false;
+function startApp(){
+  $("#whoName").textContent=me.name;
+  const b=$("#roleBadge");b.textContent=me.role==="admin"?"Admin":"Betrachter";b.className="badge "+(me.role==="admin"?"admin":"view");
+  $("#adminTab").style.display=me.role==="admin"?"":"none";
+  $("#roNote").style.display=me.role==="admin"?"none":"block";
+  showTab("dash");if(!started){log(`${me.name} hat sich angemeldet`);started=true;}}
+function bad(id,msg){const f=document.getElementById(id);f.classList.add("bad");f.querySelector(".fmsg span").textContent=msg;
+  const box=$(".lbox");box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");f.querySelector("input").focus();}
+function clearBad(){document.querySelectorAll("#fUser,#fPass").forEach(f=>f.classList.remove("bad"));$("#err").textContent="";}
+["user","pass"].forEach(id=>document.getElementById(id).addEventListener("input",e=>e.target.closest("#fUser,#fPass").classList.remove("bad")));
+$("#loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const u=$("#user").value.trim().toLowerCase(),p=$("#pass").value;
+  clearBad();
+  if(!u){bad("fUser","Bitte Benutzernamen eingeben");return;}
+  const known=users.find(x=>x.user===u);
+  if(!known){bad("fUser","Benutzername nicht gefunden");return;}
+  if(!p){bad("fPass","Bitte Passwort eingeben");return;}
+  if(known.pass!==p){bad("fPass","Passwort falsch");$("#pass").select();return;}
+  const f=known;
+  me=f;started=false;$("#err").textContent="";$("#pass").value="";save("hm_me",{user:f.user});save("hm_users",users);
+  location.hash="uebersicht";});
+$("#logout").addEventListener("click",()=>{log(`${me.name} hat sich abgemeldet`);me=null;clearSession();location.hash="anmelden";});
+window.addEventListener("hashchange",showPage);
+
+/* ---------- Tabs ---------- */
+let tab="dash";
+function showTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  document.querySelectorAll(".view").forEach(v=>v.style.display=v.id==="view-"+t?"block":"none");
+  if(t==="admin")renderUsers();fillSettings();render();}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+
+/* ---------- Steuerung ---------- */
+const names={lightStall:"Licht Stall",lightFront:"Licht Vorraum",lightOut:"Außenlicht",fan:"Lüfter",fence:"Weidezaungerät"};
+document.querySelectorAll(".sw").forEach(b=>b.addEventListener("click",()=>{
+  if(me.role!=="admin")return;const k=b.dataset.k;S[k]=!S[k];log(`${me.name}: ${names[k]} ${S[k]?"EIN":"AUS"}`);render();}));
+document.querySelectorAll("[data-hatch]").forEach(b=>b.addEventListener("click",()=>{
+  if(me.role!=="admin")return;const a=b.dataset.hatch;
+  if(a==="auto"){S.hatchMode="auto";log(`${me.name}: Klappe auf Automatik (Helligkeit)`);}
+  else{S.hatchMode="manual";moveHatch(a==="open"?"open":"closed");log(`${me.name}: Klappe ${a==="open"?"öffnen":"schließen"}`);}
+  render();}));
+function moveHatch(target){if(S.hatch===target)return;S.hatch="moving";render();
+  setTimeout(()=>{S.hatch=target;log(`Endschalter: Klappe ${target==="open"?"oben (offen)":"unten (geschlossen)"} ✓`);render();},2200);}
+
+/* ---------- Benutzer ---------- */
+function renderUsers(){const tb=$("#users");tb.innerHTML="";
+  users.forEach((u,i)=>{const tr=document.createElement("tr");
+    tr.innerHTML=`<td></td><td></td><td>${u.role==="admin"?'<span class="badge admin">Admin</span>':'<span class="badge view">Nur ansehen</span>'}</td><td></td>`;
+    tr.children[0].textContent=u.name;tr.children[1].textContent=u.user;
+    if(u.user!==me.user){const d=document.createElement("button");d.className="del";d.textContent="Entfernen";
+      d.onclick=()=>{users.splice(i,1);save("hm_users",users);log(`${me.name}: Benutzer „${u.user}“ entfernt`);renderUsers();};tr.children[3].append(d);}
+    tb.append(tr);});}
+$("#addUser").addEventListener("submit",e=>{e.preventDefault();
+  const u=$("#nUser").value.trim().toLowerCase();if(users.some(x=>x.user===u)){alertBox("Benutzername gibt es schon");return;}
+  users.push({name:$("#nName").value.trim(),user:u,pass:$("#nPass").value,role:$("#nRole").value});
+  save("hm_users",users);log(`${me.name}: Benutzer „${u}“ angelegt`);e.target.reset();renderUsers();});
+function alertBox(t){const h=document.querySelector("#view-admin .hint");const o=h.textContent;h.textContent=t;setTimeout(()=>h.textContent=o,2500);}
+
+
+/* ---------- Passwort-Auge ---------- */
+document.querySelectorAll("[data-eye]").forEach(b=>b.addEventListener("click",()=>{
+  const i=document.getElementById(b.dataset.eye);const show=i.type==="password";i.type=show?"text":"password";
+  b.setAttribute("aria-label",show?"Passwort verbergen":"Passwort anzeigen");
+  b.innerHTML=show?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';}));
+
+/* ---------- Einstellungen ---------- */
+function fillSettings(){if(!me)return;document.querySelectorAll("[data-set]").forEach(i=>{i.value=CFG[i.dataset.set];i.disabled=me.role!=="admin";});
+  document.querySelectorAll("[data-save]").forEach(b=>b.style.display=me.role==="admin"?"":"none");$("#tare").disabled=me.role!=="admin";}
+document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{
+  b.closest(".set").querySelectorAll("[data-set]").forEach(i=>{const v=i.type==="number"?parseFloat(i.value):i.value;CFG[i.dataset.set]=v;});
+  log(`${me.name}: Einstellungen gespeichert`);b.textContent="Gespeichert ✓";setTimeout(()=>b.textContent="Speichern",1500);render();}));
+$("#tare").addEventListener("click",()=>{if(me.role!=="admin")return;eggHist[eggHist.length-1]+=Math.round(S.eggGrams/CFG.eggW);S.eggGrams=0;log(`${me.name}: Nest geleert, Waage auf 0`);render();});
+
+/* ---------- Verlaufsdaten (Demo) ---------- */
+let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+const eggHist=Array.from({length:14},()=>Math.round(14+rnd()*6));
+const waterHist=[];{let w=78;for(let h=0;h<168;h++){w-=0.22+rnd()*0.12;if(h===80)w=78;waterHist.push(+w.toFixed(1));}}
+const battHist=[],solarHist=[],tIn=[],tOut=[];
+for(let h=0;h<24;h++){const sun=Math.max(0,Math.sin((h-7.7)/9*Math.PI));solarHist.push(Math.round(sun*140+rnd()*10*sun));
+  battHist.push(Math.round(70+sun*20-(h<7?h*1.2:0)+rnd()*3));
+  tOut.push(+(5+sun*9+rnd()*1.5).toFixed(1));tIn.push(+(12+sun*7+rnd()*1.2).toFixed(1));}
+const dayLabel=i=>{const d=new Date();d.setDate(d.getDate()-(13-i));return d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"});};
+
+/* ---------- Diagramme (SVG) ---------- */
+function chart(el,{series,labels,unit,min,max,bars,every}){
+  const W=640,H=260,L=46,R=14,T=14,B=34,w=W-L-R,h=H-T-B;
+  const all=series.flatMap(s=>s.data);let lo=min??Math.min(...all),hi=max??Math.max(...all);if(hi===lo)hi=lo+1;
+  const n=labels.length,x=i=>L+(bars?(i+.5)*w/n:i*w/(n-1)),y=v=>T+h-(v-lo)/(hi-lo)*h;
+  let g="";for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,yy=y(v);
+    g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#eee8de"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#000">${Math.round(v)}</text>`;}
+  labels.forEach((l,i)=>{if(i%(every||1)===0)g+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#000">${l}</text>`;});
+  series.forEach(s=>{if(bars){const bw=w/n*.62;s.data.forEach((v,i)=>{g+=`<rect x="${x(i)-bw/2}" y="${y(v)}" width="${bw}" height="${T+h-y(v)}" rx="4" fill="${s.color}"><title>${labels[i]}: ${v} ${unit}</title></rect>`;
+        if(n<=14)g+=`<text x="${x(i)}" y="${y(v)-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#1f1b16">${v}</text>`;});}
+    else{const p=s.data.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+      if(s.fill)g+=`<path d="${p} L${x(s.data.length-1)} ${T+h} L${x(0)} ${T+h}Z" fill="${s.color}" opacity=".12"/>`;
+      g+=`<path d="${p}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      const last=s.data[s.data.length-1];g+=`<circle cx="${x(s.data.length-1)}" cy="${y(last)}" r="4" fill="${s.color}"/>`;}});
+
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagramm">${g}<text x="${L}" y="${T-2}" font-size="11" fill="#000">${unit}</text></svg>`+
+    (series.length>1?`<div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>`:"");}
+
+function renderViews(){
+  const eggsNow=Math.round(S.eggGrams/CFG.eggW);
+  if(tab==="eier"){const hist=eggHist.slice();hist[13]=Math.max(hist[13],eggsNow);
+    $("#eToday").innerHTML=`${hist[13]} <small>Stück</small>`;const avg=hist.slice(7).reduce((a,b)=>a+b,0)/7;
+    $("#eAvg").innerHTML=`${avg.toFixed(1)} <small>/Tag</small>`;$("#eRate").innerHTML=`${Math.round(avg/CFG.hens*100)} <small>%</small>`;
+    $("#eMonth").innerHTML=`${hist.slice(-new Date().getDate()).reduce((a,b)=>a+b,0)} <small>Stück</small>`;
+    chart($("#cEggs"),{series:[{data:hist,color:"#c98a12"}],labels:hist.map((_,i)=>dayLabel(i)),unit:"Eier",min:0,bars:true,every:2});}
+  if(tab==="wasser"){const d=waterHist.slice(0,-1).concat([+S.water.toFixed(1)]);
+    const per=((78-d[79])/80*24+ (d[80]-d[167])/87*24)/2;$("#wNow").textContent=`${Math.round(S.water)} von ${S.tankMax} l`;
+    $("#wDay").textContent=`${per.toFixed(1)} l`;$("#wLeft").textContent=`${Math.floor(S.water/per)} Tage`;
+    $("#wFloat").innerHTML=S.water<CFG.wAlarm?'<span class="warn">Nachfüllen!</span>':'<span class="ok">OK</span>';
+    chart($("#cWater"),{series:[{data:d,color:"#2b6cb0",fill:true}],labels:d.map((_,i)=>{const t=new Date(Date.now()-(167-i)*3600e3);return t.toLocaleDateString("de-DE",{weekday:"short"});}),unit:"Liter",min:0,max:80,every:24});}
+  if(tab==="energie"){$("#nBatt").innerHTML=`${Math.round(S.batt)} <small>%</small>`;$("#nSolar").innerHTML=`${Math.round(S.solar)} <small>W</small>`;
+    chart($("#cEnergy"),{series:[{data:battHist,color:"#2f7d4a",name:"Batterie (%)"},{data:solarHist.map(v=>v/1.5),color:"#c98a12",name:"Solar (W ÷ 1,5)"}],labels:battHist.map((_,i)=>String(i).padStart(2,"0")+":00"),unit:"%",min:0,max:100,every:4});}
+  if(tab==="klima"){$("#tNow").textContent=S.temp.toFixed(1)+" °C";$("#tOut").textContent=S.tempOut.toFixed(1)+" °C";$("#tFan").innerHTML=S.fan?'<span class="ok">läuft</span>':"aus";
+    chart($("#cTemp"),{series:[{data:tIn,color:"#9b2a22",name:"Stall"},{data:tOut,color:"#2b6cb0",name:"Außen"}],labels:tIn.map((_,i)=>String(i).padStart(2,"0")+":00"),unit:"°C",min:0,max:30,every:4});}
+  if(tab==="klappe"){$("#kStatus").textContent=S.hatch==="moving"?"fährt …":S.hatch==="open"?"offen ✓":"geschlossen ✓";
+    $("#kMode").textContent=S.hatchMode==="auto"?(CFG.kType==="sun"?"Automatik (Sonne)":"Automatik (Uhrzeit)"):"Hand";
+    const close=new Date();close.setHours(16,38+CFG.kClose,0);$("#kNextClose").textContent=close.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+    $("#kNextOpen").textContent=(CFG.kType==="sun"?(CFG.kOpen>"07:42"?CFG.kOpen:"07:42"):CFG.kOpen)+" Uhr (morgen)";}
+}
+
+/* ---------- Hühner zeichnen ---------- */
+function drawChickens(){const g=$("#chickens");g.innerHTML="";const n=S.hatch==="open"?7:0;
+  for(let i=0;i<n;i++){const x=560-i*62+(i%2)*14,y=300+(i%3)*9;
+    g.insertAdjacentHTML("beforeend",`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="11" ry="8"/><circle cx="9" cy="-7" r="5"/><path d="M13 -7 l5 1 -5 2z" fill="#e8a33a" stroke="none"/><path d="M8 -12 l2 -3 2 3z" fill="#d23" stroke="none"/></g>`);}}
+
+/* ---------- Anzeige ---------- */
+function render(){if(!me)return;const adm=me.role==="admin";
+  document.querySelectorAll(".sw").forEach(b=>{b.classList.toggle("on",!!S[b.dataset.k]);b.disabled=!adm;});
+  document.querySelectorAll("[data-hatch]").forEach(b=>{b.disabled=!adm||S.hatch==="moving";
+    const a=b.dataset.hatch;b.classList.toggle("act",(a==="auto"&&S.hatchMode==="auto")||(S.hatchMode==="manual"&&((a==="open"&&S.hatch==="open")||(a==="close"&&S.hatch==="closed"))));});
+  $("#hatchS").textContent=(S.hatch==="moving"?"fährt …":S.hatch==="open"?"offen ✓":"geschlossen ✓")+" · "+(S.hatchMode==="auto"?"Automatik":"Hand");
+  const hy=S.hatch==="open"?150:S.hatch==="closed"?188:169;$("#hatch").setAttribute("y",hy);$("#rope").setAttribute("y2",hy);
+  $("#glowStall").setAttribute("opacity",S.lightStall?1:0);$("#winStall").setAttribute("fill",S.lightStall?"#ffe9a8":"#9cc3dc");
+  $("#glowFront").setAttribute("opacity",S.lightFront?1:0);$("#winFront").setAttribute("fill",S.lightFront?"#ffe9a8":"#9cc3dc");
+  $("#glowOut").setAttribute("opacity",S.lightOut?1:0);
+  $("#fan").setAttribute("class",S.fan?"fan-on":"");$("#fanS").textContent=S.fan?"läuft":`Auto ab ${CFG.fanOn} °C`;
+  document.querySelectorAll(".wire").forEach(w=>w.setAttribute("class","wire"+(S.fence?" zap":"")));
+  const eggs=Math.round(S.eggGrams/CFG.eggW);$("#eggs").innerHTML=`${eggs} <small>Stück</small>`;$("#eggW").textContent=`${S.eggGrams} g auf der Waage`;
+  $("#temp").innerHTML=`${S.temp.toFixed(1)} <small>°C</small>`;$("#tempOut").textContent=S.tempOut.toFixed(1)+" °C";
+  $("#water").innerHTML=`${Math.round(S.water)} <small>von ${S.tankMax} l</small>`;$("#waterBar").style.width=(S.water/S.tankMax*100)+"%";
+  $("#tankFill").setAttribute("width",260*S.water/S.tankMax);
+  $("#batt").innerHTML=`${Math.round(S.batt)} <small>%</small>`;$("#battBar").style.width=S.batt+"%";
+  $("#solar").innerHTML=`${Math.round(S.solar)} <small>W</small>`;
+  $("#fenceV").innerHTML=S.fence?`7,2 <small>kV</small>`:`aus`;
+  drawChickens();renderViews();}
+
+/* ---------- Simulation ---------- */
+setInterval(()=>{
+  S.temp+=(Math.random()-.5)*.3;S.tempOut+=(Math.random()-.5)*.2;
+  S.water=Math.max(0,S.water-Math.random()*.08);
+  S.solar=Math.max(0,S.solar+(Math.random()-.5)*12);
+  S.batt=Math.min(100,Math.max(10,S.batt+(S.solar>60?.05:-.05)-(S.fan?.04:0)-(S.lightStall?.03:0)));
+  if(Math.random()<.04){S.eggGrams+=58+Math.round(Math.random()*8);log("Nest-Waage: neues Ei erkannt 🥚");}
+  if(S.temp>CFG.fanOn&&!S.fan){S.fan=true;log(`Automatik: Lüfter EIN (über ${CFG.fanOn} °C)`);}
+  const d=new Date();$("#clock").textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})+" · "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  render();
+},1500);
+$("#clock").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+log("System gestartet · Verbindung zum Hühnermobil (Demo)");
+showPage();
+/* ---------- App-Funktion: Offline-Cache ---------- */
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
